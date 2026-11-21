@@ -165,3 +165,5 @@
 	lowSpeedTime = 10
 [credential "https://git.heroku.com"]
 	helper = !heroku git:credentials
+[url "git@github.com:"]
+	insteadOf = https://github.com/
