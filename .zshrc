@@ -1021,3 +1021,11 @@ export PATH="/Users/hiro/.kimi-code/bin:$PATH"
 
 # Added by Kiri: its docker and kiri commands (kiri setup --uninstall removes this)
 case ":$PATH:" in *":$HOME/.kiri/bin:"*) ;; *) export PATH="$PATH:$HOME/.kiri/bin" ;; esac
+
+# agent (Claude Code など) の非対話 shell では対話用の alias を打ち消す。
+# 末尾に置くのは PATH 等を全部通したあとで上書きするため。詳細は agent.zsh 側。
+if [[ -n "$CLAUDECODE" && ! -o interactive ]]; then
+  _agent_rc="$HOME/.ghq/github.com/elzup/agent-setup/shell/agent.zsh"
+  [[ -f "$_agent_rc" ]] && source "$_agent_rc"
+  unset _agent_rc
+fi
