@@ -1,0 +1,100 @@
+---
+title: elzup の開発環境 変遷 (2014〜)
+description: dotfiles の git 履歴・ファイル初出日・ディレクトリ作成日・アプリ/CLI のバージョンから推測した作業環境の年表。#推測 タグは状況証拠のみの推定。
+start: 2014
+end: 2027
+---
+
+// 生成: 2026-11-16 Claude Code が調査して作成 / 2026-11-22 タイトルを項目名だけに整理
+// 根拠: ~/dotfiles の git log (431 commits) / ファイル初出 (git log --diff-filter=A)
+//       ~/.ssh ~/.ghq /usr/local/Homebrew /opt/homebrew ~/.claude 等の作成日 (stat %SB)
+//       /Applications と各 CLI の --version、本人申告 (現役スタック・選定中)
+// 書き方: タイトルは項目名だけ。使っていた期間は「開始 〜 終了」、使用中は末尾「〜」。経緯は :: の後ろ
+// 確度: #確定 = コミット/日付/本人申告で裏付け、#推測 = 状況証拠からの推定
+
+## マシン・OS #64748b
+2014-06 〜 2015-02 Linux (X11 / awesome WM) :: .xinitrc / .Xmodmap / rc.lua #推測
+2014-06 〜 2015-02 Windows :: _vimrc / _gvimrc / _vsvimrc #推測
+2015-02 〜 2016-12 初代 Mac :: "add mac files" コミット #推測
+2016-12 〜 2018-03 2 台目の Mac :: "New mac" コミット #確定
+2018-03 〜 2023-07 Intel Mac :: ~/.ssh・/usr/local/Homebrew・~/.ghq が 2018-03 の同じ週に作成 #推測
+2023-07 〜 MacBook Air 15" M2 24GB :: /opt/homebrew 作成日から。移行アシスタントで引き継ぎ。2026-11 時点で macOS 26.5 #推測
+2023-12 〜 Windows 機 :: windowns_batch #確定
+2026-01 〜 WSL :: agent-setup に WSL 用 setup #確定
+
+## シェル #16a34a
+2014-06 〜 zsh :: 2026 に起動 1.0s → 0.28s、agent の非対話 shell 対策 #確定
+2015-02 〜 2016-06 adben_elzup :: 自作 zsh テーマ #確定
+2016-06 〜 2016-09 Prezto #確定
+2016-09 〜 zplug :: .zshrc ベンチマークも同時期 #確定
+2016-06 〜 2026-03 peco :: cdr・履歴検索 #確定
+2016 〜 2018-01 anyframe #推測
+2016-05 〜 direnv #確定
+2024-04 〜 starship #確定
+2026-03 〜 fzf :: peco から置き換え。Vim 検索にも #確定
+
+## ターミナル #0891b2
+2014-06 〜 2015-02 urxvt :: .Xdefaults / .Xresources #推測
+2017 〜 iTerm2 :: AI 以前からの主力 #確定
+2025-10 Alacritty :: 試用 #推測
+2026-03 〜 Ghostty 設定 :: cmux が読む Ghostty 設定と思われる #推測
+2026-03 〜 cmux :: エージェント並走用 #確定
+2026-03 〜 tmux :: ウィンドウ名を dir:command に #確定
+2026-07 Warp :: 試用 #推測
+
+## エディタ #7c3aed
+2014-06 〜 Vim #確定
+2014-06 〜 2016 vrapper (Eclipse) #確定
+2014-06 〜 2019 VsVim (Visual Studio) :: 2019-12 に .vsvimrc 更新 #確定
+2015-10 〜 IdeaVim (IntelliJ) #確定
+2014-07 〜 2015-12 NeoBundle #確定
+2015-12 〜 vim-plug #推測
+2016-11 XVim (Xcode) #確定
+2017-10 〜 VS Code :: AI 以前からの主力 #確定
+2021-11 〜 Neovim :: 2026-04 から EDITOR に #確定
+2026-04 Cursor :: 試用 #推測
+2026 〜 Zed #確定
+
+## ブラウザ・入力 #db2777
+2014-06 〜 2018-03 Vimperator (Firefox) :: Firefox Quantum で XUL 拡張が終了 #確定
+2016-09 〜 Karabiner-Elements #確定
+2024-05 〜 Chrome #推測
+2025-10 ChatGPT Atlas :: 試用 #推測
+
+## パッケージ・言語環境 #ea580c
+2016-02 〜 Homebrew :: Brewfile 管理 #確定
+2017-06 〜 ghq :: ~/.ghq に数百リポ #確定
+2015-07 〜 Python #確定
+2026 〜 mise #確定
+2026 〜 Node.js 22 / pnpm :: スクリプトは TS を node で直接実行 #確定
+2026 〜 bun / deno #確定
+2026 〜 uv #確定
+2026 〜 Rust / MoonBit #確定
+2026-03 〜 2026-10 Docker Desktop #推測
+2026-10 〜 OrbStack #推測
+2026-04 〜 Vite+ #確定
+
+## Git ツール #9333ea
+2015-10 〜 tig :: 2017-07 強化、2026 に配色修正 #確定
+2014-07 〜 .gitconfig :: 2026-03 に master → main #確定
+
+## ファイル操作 #0f766e
+2026 〜 yazi #確定
+
+## AI コーディングエージェント #dc2626
+2025-06 〜 Claude Code :: ~/.claude 作成日 #推測
+2025-09 〜 Codex CLI :: ~/.codex 作成日 #推測
+2025-09 〜 Gemini CLI (agy) :: ~/.gemini 作成日 #推測
+2026-02 〜 OpenCode #推測
+2026-06 〜 kimi-code :: ~/.kimi-code 作成日 #推測
+2026 〜 rtk #確定
+2026-01 〜 agent-setup :: rules / skills を 4 エージェント (ccka) で共有 #確定
+
+## 選定中 #ca8a04
+2026-11 〜 diff viewer :: 未決。候補: tig / VS Code / Zed / delta / difftastic / lazygit #推測
+2026-11 〜 AI chat client :: 未決。手元に Claude.app / ChatGPT.app / ChatGPT Atlas / Raycast #推測
+
+## 時代区分 #0d9488
+2014 〜 2018 Vim・Vimperator 期 :: dotfiles 年 23〜58 commits #確定
+2019 〜 2025-05 VS Code + iTerm2 期 :: dotfiles 年 11〜30 commits、設定はほぼ据え置き #確定
+2025-06 〜 AI エージェント期 :: dotfiles 2026 年 71 commits。自作リポの更新数 2024: 36 → 2025: 72 → 2026: 265 #確定
