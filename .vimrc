@@ -1287,6 +1287,22 @@ highlight EndOfBuffer ctermbg=NONE guibg=NONE
 let @b = 'Gk$F_lvEygg$p0'
 " }}}
 
+" {{{ AutoSave
+set updatetime=1000
+augroup AutoSave
+  autocmd!
+  autocmd InsertLeave,TextChanged,CursorHold,FocusLost * call s:AutoSave()
+augroup END
+function! s:AutoSave() abort
+  " binary は BufWritePre の xxd 逆変換を飛ばすと壊れるので対象外
+  if &buftype !=# '' || &readonly || !&modifiable || &binary || expand('%') ==# ''
+    return
+  endif
+  " noautocmd: 自動保存では formatter / linter の hook を走らせない。整形は手動 :w のときだけ
+  silent! noautocmd lockmarks update
+endfunction
+" }}}
+
 " vim:set foldmethod=marker
 " vim:set foldcolumn=3
 " vim:set foldlevel=0

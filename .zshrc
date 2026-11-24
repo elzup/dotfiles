@@ -31,6 +31,7 @@
 #   n (Node.js) .......................... + .node-version check on chpwd
 #   uv (cached completion)
 #   Google Cloud SDK, bun, moonbit, ghcup
+#   mtg <repo> ........................... 会議ライブアプリ (server 裏起動 + Chrome + claude)
 #
 # [Key Bindings]
 #   ^R  history search     ^]  fzf-src (ghq)    ^F  forward-char
@@ -391,6 +392,51 @@ function pdash () {
     return
   fi
   (cd "$root" && node "$HOME/.agents/skills/dash-viz/scripts/render.ts") && open "$root/.metarc/dashboard.html"
+}
+
+# 会議ライブアプリ (elzup/mtg-note)。dev server を裏で上げ、Chrome で開き、手前で claude を起動する
+#   mtg <owner/name|path|.> [--session]   引数なしは fzf で選ぶ
+#   mtg stop                              dev server を止める
+function mtg () {
+  local app="$HOME/.ghq/github.com/elzup/mtg-note"
+  local state="$HOME/.cache/mtg-live"   # 今どのリポで動いているか (起動し直しの判定用)
+  local log="$state.log"
+  local url="http://mtg-live.localhost:1355"
+  local pids
+  pids=$(pgrep -f "portless run --name mtg-live")
+  if [ "$1" = "stop" ]; then
+    [ -n "$pids" ] && kill ${(f)pids} && echo "mtg: stopped" || echo "mtg: not running"
+    rm -f "$state"
+    return
+  fi
+
+  local repo="$1"
+  if [ -z "$repo" ]; then
+    _ghq_list_cached
+    repo=$(fzf --exact --layout=reverse --prompt "mtg repo> " < "$_GHQ_CACHE") || return 1
+  elif [ "$repo" = "." ]; then
+    repo=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "mtg: not in a git repo" >&2; return 1 }
+  elif [ -d "$GHQ/$repo" ]; then
+    repo="$GHQ/$repo"
+  fi
+  [ -d "$repo" ] || { echo "mtg: repo not found: $repo" >&2; return 1 }
+  repo=${repo:A}
+  (( $# )) && shift   # fzf で選んだときは引数が無く、zsh の shift はエラーを出す
+
+  if [ -n "$pids" ] && [ "$(cat "$state" 2>/dev/null)" = "$repo" ]; then
+    echo "mtg: server already running for ${repo:t}"
+  else
+    # 別リポで動いていたら止めてから上げ直す (portless の名前 mtg-live は 1 つしか持てない)
+    [ -n "$pids" ] && kill ${(f)pids} && sleep 1
+    echo "$repo" > "$state"
+    (cd "$app" && MTG_NO_COPY=1 nohup node scripts/live.ts "$repo" "$@" > "$log" 2>&1 &!)
+    echo "mtg: server starting for ${repo:t} (log: $log)"
+  fi
+
+  # 準備できたら開く。待つのは裏で (claude の起動を待たせない)
+  ( for _ in {1..30}; do curl -sf -o /dev/null "$url" && { open -a "Google Chrome" "$url"; break }; sleep 0.5; done &! )
+
+  cd "$app" && claude --add-dir "$repo"
 }
 
 # `ghq root` は ~65ms かかるので既定の場所を先に見る

@@ -39,6 +39,7 @@ end: 2027
 2025-10 Alacritty :: 試用 #推測
 2026-03 〜 Ghostty 設定 :: cmux が読む Ghostty 設定と思われる #推測
 2026-03 〜 cmux :: エージェント並走用 #確定
+2026-11 〜 herdr :: agent multiplexer。エージェント並走用。brew の Cellar / ~/.config/herdr 作成日 2026-11-18 #推測
 2026-03 〜 tmux :: ウィンドウ名を dir:command に #確定
 2026-07 Warp :: 試用 #推測
 
