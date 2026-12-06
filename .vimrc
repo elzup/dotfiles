@@ -579,6 +579,9 @@ Plug 'pangloss/vim-javascript', { 'for': ['javascript'] }
 Plug 'mxw/vim-jsx', { 'for': ['javascript'] }
 Plug 'STRML/JSXHint', { 'for': ['javascript'] }
 
+" typescript: local syntax patch for `export { type X }` (yats.vim unsupported)
+Plug '~/.vim/local/vim-typescript-export-type'
+
 " coffeescript
 Plug 'kchmck/vim-coffee-script', { 'for': ['coffeescript'] }
 
