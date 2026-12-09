@@ -550,6 +550,13 @@ Plug 'osyo-manga/vim-sound'
 "language
 if has('nvim')
   Plug 'cameron-wags/rainbow_csv.nvim'
+  " lean4: infoview (ゴール表示) / \to → → の記号入力 / 進捗表示。設定は plug#end 後の lua
+  Plug 'Julian/lean.nvim'
+  " lean.nvim が telescope を見つけると :Telescope loogle (Mathlib の定理検索) が使える
+  Plug 'nvim-lua/plenary.nvim'
+  Plug 'nvim-telescope/telescope.nvim'
+  " exact? / apply? の "Try this:" はコードアクションで届くので、出ている行を 💡 で知らせる
+  Plug 'kosayoda/nvim-lightbulb'
 endif
 
 " html5
@@ -692,6 +699,70 @@ pcall(function()
 end)
 EOF
 endif
+
+" {{{ lean4 (lean.nvim)
+" 主なキー (<LocalLeader> は \ ):
+"   \i infoview 開閉 / \<Tab> infoview へ移動 / \s "Try this:" を採用 / \r サーバー再起動
+"   \\ カーソル下の記号の打ち方 / K 型と説明 / gd 定義へ / \e エラー全文
+"   \l Loogle で定理検索 / \u 記号一覧を検索 / gra コードアクション / ]d [d 次・前のエラー
+"   挿入モード: \to → \and ∧ \ne ≠ \le ≤ \a α \< ⟨ など。<C-x><C-o> で補完
+if has('nvim')
+lua << EOF
+-- lean.nvim は setup() を呼ばず g:lean_config を読む。plugin/ が読まれる前に置く必要がある
+vim.g.lean_config = { mappings = true }
+
+local lean_group = vim.api.nvim_create_augroup('MyLean', { clear = true })
+
+vim.api.nvim_create_autocmd('FileType', {
+  group = lean_group,
+  pattern = 'lean',
+  callback = function()
+    -- deoplete は LSP を知らないので、lean では止めて nvim 標準の LSP 補完に一本化する
+    pcall(vim.fn['deoplete#custom#buffer_option'], 'auto_complete', false)
+    vim.bo.completeopt = 'menuone,noselect,popup'
+  end,
+})
+
+vim.api.nvim_create_autocmd('LspAttach', {
+  group = lean_group,
+  callback = function(ev)
+    local client = vim.lsp.get_client_by_id(ev.data.client_id)
+    if not client or client.name ~= 'leanls' then
+      return
+    end
+
+    vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
+    -- 診断は infoview にも出るが、エラーだけは行末にも出して見落としを防ぐ。
+    -- sorry の警告まで出すと練習問題ファイルが警告だらけになるので WARN 以下は出さない
+    vim.diagnostic.config({
+      virtual_text = { severity = { min = vim.diagnostic.severity.ERROR } },
+      severity_sort = true,
+      float = { border = 'rounded', source = false },
+    }, vim.lsp.diagnostic.get_namespace(client.id))
+
+    local function map(lhs, rhs, desc)
+      vim.keymap.set('n', lhs, rhs, { buffer = ev.buf, desc = 'Lean: ' .. desc })
+    end
+    map('gd', vim.lsp.buf.definition, '定義へ飛ぶ')
+    map('<LocalLeader>e', vim.diagnostic.open_float, 'カーソル行のエラーを全文表示')
+    map('<LocalLeader>l', '<Cmd>Telescope loogle<CR>', 'Loogle で Mathlib の定理を検索')
+    map('<LocalLeader>u', '<Cmd>Telescope lean_abbreviations<CR>', 'Unicode 記号の打ち方を検索')
+  end,
+})
+
+pcall(function()
+  require('nvim-lightbulb').setup({
+    autocmd = {
+      enabled = true,
+      pattern = { '*.lean' },
+      -- 既定 200 は updatetime をグローバルに書き換え、CursorHold の自動保存が 0.2 秒ごとに走る
+      updatetime = -1,
+    },
+  })
+end)
+EOF
+endif
+" }}}
 
 "  }}} -end Bundles
 
@@ -1000,6 +1071,8 @@ let g:rsenseUseOmniFunc = 1
 "  \   text: v:true,
 "  \   ddu-ff-filter: v:false,
 "  \ }
+" lean は証明の練習に使うので、答えを候補で先に見せないよう止める
+let g:copilot_filetypes = { 'lean': v:false }
 "  }}}
 "  {{{ startify
 " nnoremap <Leader>sf :Startify<Enter>
