@@ -340,6 +340,12 @@ nnoremap <Leader>ew :e ++ff=dos
 " nnoremap <Leader>Sa :set spell<CR>
 " nnoremap <Leader>Sd :set nospell<CR>
 
+" cmd+s で保存。端末 (herdr の keys.json) が cmd+s を CSI u の super+s (\e[115;9u) で送り、nvim が <D-s> と解釈する。
+" :update ではなく :write: 自動保存 (noautocmd update) が先に書くため :update だと未変更扱いで整形 hook が走らない
+nnoremap <silent> <D-s> <Cmd>write<CR>
+xnoremap <silent> <D-s> <Cmd>write<CR>
+inoremap <silent> <D-s> <Cmd>write<CR>
+
 " 強制書き込み
 nnoremap <Leader>w :w !sudo tee %<CR>
 " emacs comamndline
