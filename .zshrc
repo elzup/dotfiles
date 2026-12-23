@@ -112,6 +112,8 @@ _repo_is_private() {
   local url
   url=$(git config --get remote.origin.url 2>/dev/null)
   [ -n "$url" ] || return
+  # gh は GitHub 以外のホストを判定できず、毎回失敗するプロセスが起動するだけなので除外する
+  [[ $url == *github.com* ]] || return
   local key cache
   key=$(printf '%s' "$url" | md5 -q 2>/dev/null || printf '%s' "$url" | md5sum 2>/dev/null | cut -d' ' -f1)
   cache="$_tab_color_cache_dir/$key"
@@ -134,6 +136,8 @@ chpwd_tab_color() {
     */.ghq/github.com/elzup/*) r=100 g=0 b=100;; # purple
     */.ghq/github.com/elzup-sandbox/*) r=100 g=100 b=255;; # blue
     */.ghq/github.com/planckunits/*) r=50 g=71 b=81;; # gray
+    */.ghq/github.com/01-technologies/*) r=40 g=160 b=60;; # green
+    */.ghq/git.miracleave.cloud/*) r=220 g=110 b=0;; # orange
     */.ghq/github.com/*o/*) r=255 g=255 b=200;; # light yellow
     */.ghq/github.com/*) r=100 g=100 b=100;; # base gray
     *) tab-reset; return;;
